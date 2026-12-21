@@ -4,7 +4,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0%,#3c203b,#15101e 60%,#100d17);font:16px system-ui;color:#fff1e9;padding:24px}.card{width:min(100%,410px);padding:38px 30px;border-radius:24px;background:#251c2ddd;border:1px solid #6b4457;box-shadow:0 24px 80px #0007;text-align:center}.icon{font-size:40px}h1{font:normal 32px Georgia,serif;margin:14px 0 10px}p{line-height:1.5;color:#e7c9d4}label{display:block;text-align:left;margin:22px 0 8px;color:#e7cad4;font-size:14px}input,button{width:100%;border-radius:12px;padding:15px;font:inherit}input{background:#160e20;border:1px solid #795366;color:#fff;outline:none}input:focus{border-color:#efb3c7}button{margin-top:14px;background:#edb3c8;color:#331629;border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:wait}progress{width:100%;accent-color:#edb3c8;margin-top:14px}#status{font-size:13px;min-height:20px;margin-bottom:0}
 </style></head><body><main class="card"><div class="icon" aria-hidden="true">🔐</div><h1>A little surprise</h1><p>Something special is waiting for you.<br>Enter the private access password to open it.</p><form id="unlock"><label for="pass">Access password</label><input id="pass" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false"><button id="open" type="submit">Unlock surprise</button></form><progress id="progress" hidden max="100" value="0"></progress><p id="status" role="status" aria-live="polite"></p></main>
 <script>
-const cfg={"salt":"A0ljOON5hhIgV3QaMD51Og==","iv":"w6fGh8VaW8Pdlzby","rounds":600000,"chunks":["payload-01.bin","payload-02.bin","payload-03.bin"],"bytes":30905775};
+const cfg={"salt":"8v32IHT4eBOoS+OmGxSWpA==","iv":"gUHRlwqoTQebSXgk","rounds":600000,"chunks":["touchfix-01.bin","touchfix-02.bin","touchfix-03.bin"],"bytes":30906455};
 const input=document.querySelector('#pass'), btn=document.querySelector('#open'), status=document.querySelector('#status'), bar=document.querySelector('#progress');
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 document.querySelector('#unlock').addEventListener('submit',async e=>{
@@ -16,7 +16,7 @@ try{
 const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);pass='';
 const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(cfg.salt),iterations:cfg.rounds,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
 payload=new Uint8Array(cfg.bytes);let offset=0;
-for(const name of cfg.chunks){const res=await fetch(name);if(!res.ok)throw new Error('Download failed');const part=new Uint8Array(await res.arrayBuffer());payload.set(part,offset);offset+=part.length;bar.value=5+80*offset/cfg.bytes;status.textContent='Loading the surprise… '+Math.round(bar.value)+'%'}
+for(const name of cfg.chunks){const res=await fetch(name,{cache:"no-store"});if(!res.ok)throw new Error('Download failed');const part=new Uint8Array(await res.arrayBuffer());payload.set(part,offset);offset+=part.length;bar.value=5+80*offset/cfg.bytes;status.textContent='Loading the surprise… '+Math.round(bar.value)+'%'}
 if(offset!==cfg.bytes)throw new Error('Incomplete download');
 status.textContent='Unlocking…';bar.value=90;
 let plain;try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(cfg.iv)},key,payload)}catch{throw new Error('Authentication failed')}
