@@ -22,7 +22,7 @@ status.textContent='Unlocking…';bar.value=90;
 let plain;try{plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(cfg.iv)},key,payload)}catch{throw new Error('Authentication failed')}
 payload=null;
 const stream=new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'));
-const html=await new Response(stream).text();
+const html=(await new Response(stream).text()).replace('</head>',"<style id=\"mobile-hold-controls\">#voxelGame #bikeControls button,#voxelGame #bikeSteering button,#voxelGame #flightControls button,#voxelGame #voxelJoystick,#voxelGame #voxelRun22,#voxelGame #voxelJump,#voxelGame #activityPrimary,#voxelGame #voxelCanvas{touch-action:none!important}</style></head>");
 bar.value=100; document.open();document.write(html);document.close();
 }catch(err){payload=null;status.textContent=err.message==='Authentication failed'?'Incorrect password. Please try again.':'Could not load the surprise. Check your connection and try again.';bar.hidden=true;btn.disabled=false;input.disabled=false;input.focus()}
 });
